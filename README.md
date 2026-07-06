@@ -1,48 +1,46 @@
-# churn-signal-check
+# Churn Signal Check
 
-> Check churn risk notes for owner, reason, and follow-up gaps.
+<p align="center">
+  <img src="assets/readme-cover.svg" alt="Churn Signal Check cover" width="100%" />
+</p>
 
-## Quick start Overview
+![stack](https://img.shields.io/badge/stack-Python-4b5563?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-2563eb?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-dc2626?style=flat-square)
 
-Check churn risk notes for owner, reason, and follow-up gaps. It solves review drift by turning plain-text plans into deterministic CI-friendly findings.
+Check churn risk notes for owner, reason, and follow-up gaps.
 
-## Input Contract
+## The short version
 
-Accepts churn risk note. The reader supports plain text, JSON, JSONL, and CSV so the
-tool can fit into scripts, CI jobs, and review exports.
+`churn-signal-check` is intentionally small: feed it a file, get deterministic findings, and decide whether the result should block a merge or just guide cleanup.
 
-## CLI Walkthrough
+## Rule surface
+
+| Rule | Severity | What it catches |
+| --- | --- | --- |
+| `unknown-reason` | high | churn reason missing |
+| `missing-owner` | medium | owner missing |
+| `missing-followup` | low | follow-up missing |
+
+## Usage
 
 ```bash
 python -m pip install -e ".[dev]"
 churn-signal-check examples/sample.txt
 churn-signal-check examples/sample.txt --json --fail-on medium
-python -m churn_signal_check --help
 ```
 
-## Rule Surface
+## Useful defaults
 
-| Rule | Severity | Meaning |
-|---|---:|---|
-| `unknown-reason` | high | churn reason missing |
-| `missing-owner` | medium | owner missing |
-| `missing-followup` | low | follow-up missing |
+| Option | Reason |
+| --- | --- |
+| `--json` | machine-readable output for scripts |
+| `--fail-on medium` | stricter CI gate when warnings matter |
+| `--format auto` | let the reader detect text, CSV, JSON, or JSONL |
 
-## Validation Notes
+## Local checks
 
 ```bash
+python -m pip install -e ".[dev]"
 ruff check .
 pytest
 python -m churn_signal_check --help
 ```
-
-Example risky input:
-
-```text
-account acme reason unknown owner none followup missing
-```
-
-Architecture: `cli.py` handles arguments, `core.py` reads and evaluates records, and
-`rules.py` keeps the project-specific policy explicit.
-
-License: MIT.
