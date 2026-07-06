@@ -1,36 +1,29 @@
 # Churn Signal Check
 
+| Detail | Value |
+| --- | --- |
+| Area | operations |
+| Entry | `churn-signal-check` |
+| Input | plain text |
+| Output | terminal findings, optional JSON |
+
+## What gets flagged
+
+- `unknown-reason` - churn reason missing (high); capture churn driver.
+- `missing-owner` - owner missing (medium); assign CSM or account owner.
+- `missing-followup` - follow-up missing (low); schedule next action.
+
 ![Churn Signal Check cover](assets/readme-cover.svg)
 
-Check churn risk notes for owner, reason, and follow-up gaps.
+## Finding map
 
-## The rule file is the product
+![Workflow diagram](assets/readme-diagram.svg)
 
-- `unknown-reason` (high): churn reason missing. Fix: capture churn driver.
-- `missing-owner` (medium): owner missing. Fix: assign CSM or account owner.
-- `missing-followup` (low): follow-up missing. Fix: schedule next action.
-
-Everything else in the repo exists to feed records into those checks and render the answer in a way a person can act on.
-
-## Shell session
+## Try the fixture
 
 ```bash
 git clone https://github.com/mertefekurt/churn-signal-check.git
 cd churn-signal-check
-python -m venv .venv
-source .venv/bin/activate
 python -m pip install -e ".[dev]"
 churn-signal-check examples/sample.txt
-churn-signal-check examples/sample.txt --json
-```
-
-## Repository shape
-
-```text
-.github/        CI workflow
-examples/       sample inputs
-src/            package source
-tests/          test coverage
-.gitignore      project file
-pyproject.toml  package metadata
 ```
