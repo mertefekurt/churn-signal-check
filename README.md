@@ -1,46 +1,36 @@
 # Churn Signal Check
 
-<p align="center">
-  <img src="assets/readme-cover.svg" alt="Churn Signal Check cover" width="100%" />
-</p>
-
-![stack](https://img.shields.io/badge/stack-Python-4b5563?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-2563eb?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-16a34a?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-dc2626?style=flat-square)
+![Churn Signal Check cover](assets/readme-cover.svg)
 
 Check churn risk notes for owner, reason, and follow-up gaps.
 
-## The short version
+## The rule file is the product
 
-`churn-signal-check` is intentionally small: feed it a file, get deterministic findings, and decide whether the result should block a merge or just guide cleanup.
+- `unknown-reason` (high): churn reason missing. Fix: capture churn driver.
+- `missing-owner` (medium): owner missing. Fix: assign CSM or account owner.
+- `missing-followup` (low): follow-up missing. Fix: schedule next action.
 
-## Rule surface
+Everything else in the repo exists to feed records into those checks and render the answer in a way a person can act on.
 
-| Rule | Severity | What it catches |
-| --- | --- | --- |
-| `unknown-reason` | high | churn reason missing |
-| `missing-owner` | medium | owner missing |
-| `missing-followup` | low | follow-up missing |
-
-## Usage
+## Shell session
 
 ```bash
+git clone https://github.com/mertefekurt/churn-signal-check.git
+cd churn-signal-check
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev]"
 churn-signal-check examples/sample.txt
-churn-signal-check examples/sample.txt --json --fail-on medium
+churn-signal-check examples/sample.txt --json
 ```
 
-## Useful defaults
+## Repository shape
 
-| Option | Reason |
-| --- | --- |
-| `--json` | machine-readable output for scripts |
-| `--fail-on medium` | stricter CI gate when warnings matter |
-| `--format auto` | let the reader detect text, CSV, JSON, or JSONL |
-
-## Local checks
-
-```bash
-python -m pip install -e ".[dev]"
-ruff check .
-pytest
-python -m churn_signal_check --help
+```text
+.github/        CI workflow
+examples/       sample inputs
+src/            package source
+tests/          test coverage
+.gitignore      project file
+pyproject.toml  package metadata
 ```
